@@ -1,0 +1,18 @@
+{
+	"name": "taajir/pin-code-checkout",
+	"description": "WooCommerce checkout city and state lookup by postal code.",
+	"type": "wordpress-plugin",
+	"require": {
+		"php": ">=8.1"
+	},
+	"require-dev": {
+		"phpunit/phpunit": "^10.5",
+		"yoast/phpunit-polyfills": "^2.0"
+	},
+	"scripts": {
+		"test": "phpunit -c phpunit.xml.dist"
+	},
+	"config": {
+		"sort-packages": true
+	}
+}
