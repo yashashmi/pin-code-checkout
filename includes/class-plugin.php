@@ -25,9 +25,13 @@ final class Plugin {
 		$repository = new Pin_Code_Repository();
 		$service    = new Pin_Code_Service( $repository );
 		$controller = new Checkout_Controller( $service );
+		$classic_checkout = new Classic_Checkout_Integration();
+		$block_checkout   = new Block_Checkout_Integration();
 		$admin      = new Pin_Code_Admin( $repository );
 
 		$controller->register();
+		$classic_checkout->register();
+		$block_checkout->register();
 		$admin->register();
 	}
 

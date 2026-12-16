@@ -14,6 +14,11 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Pin_Code_Repository {
 	/**
+	 * Maximum postal rows per SQL insert, keeping SQLite bind counts below 999.
+	 */
+	private const MAX_POSTAL_ROWS_PER_INSERT = 200;
+
+	/**
 	 * Current database schema version.
 	 */
 	public const SCHEMA_VERSION = '2';
@@ -294,22 +299,29 @@ final class Pin_Code_Repository {
 			return true;
 		}
 
-		$insert_keyword = ! empty( $wpdb->is_mysql ) ? 'INSERT IGNORE' : 'INSERT OR IGNORE';
-		$placeholders   = array_fill( 0, count( $rows ), '(%s, %s, %s, %s)' );
-		$values         = array();
-		foreach ( $rows as $row ) {
-			$values[] = $row['country_code'];
-			$values[] = $row['postal_code'];
-			$values[] = $row['city'];
-			$values[] = $row['state'];
+		// Keep the query in WordPress's MySQL dialect; Studio's SQLite adapter translates it.
+		$insert_keyword = 'INSERT IGNORE';
+		foreach ( array_chunk( $rows, self::MAX_POSTAL_ROWS_PER_INSERT ) as $insert_rows ) {
+			$placeholders = array_fill( 0, count( $insert_rows ), '(%s, %s, %s, %s)' );
+			$values       = array();
+			foreach ( $insert_rows as $row ) {
+				$values[] = $row['country_code'];
+				$values[] = $row['postal_code'];
+				$values[] = $row['city'];
+				$values[] = $row['state'];
+			}
+
+			$query = $wpdb->prepare(
+				"{$insert_keyword} INTO {$this->postal_codes_staging_table_name} (country_code, postal_code, city, state) VALUES " . implode( ', ', $placeholders ),
+				$values
+			);
+
+			if ( false === $wpdb->query( $query ) ) {
+				return false;
+			}
 		}
 
-		$query = $wpdb->prepare(
-			"{$insert_keyword} INTO {$this->postal_codes_staging_table_name} (country_code, postal_code, city, state) VALUES " . implode( ', ', $placeholders ),
-			$values
-		);
-
-		return false !== $wpdb->query( $query );
+		return true;
 	}
 
 	/**

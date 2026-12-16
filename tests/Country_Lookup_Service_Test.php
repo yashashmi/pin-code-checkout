@@ -1,0 +1,114 @@
+<?php
+/**
+ * Country-aware lookup service tests.
+ *
+ * @package PinCodeCheckout
+ */
+
+use PinCodeCheckout\Pin_Code_Repository;
+use PinCodeCheckout\Pin_Code_Service;
+
+/**
+ * Tests country-scoped postal lookups.
+ */
+final class Country_Lookup_Service_Test extends WP_UnitTestCase {
+	/**
+	 * Service under test.
+	 *
+	 * @var Pin_Code_Service
+	 */
+	private Pin_Code_Service $service;
+
+	/**
+	 * Prepare clean country-aware tables and a ready dataset.
+	 */
+	public function set_up(): void {
+		parent::set_up();
+		Pin_Code_Repository::create_tables();
+		$this->service = new Pin_Code_Service( new Pin_Code_Repository() );
+		update_option( 'pcc_dataset_ready', true );
+
+		global $wpdb;
+		$wpdb->query( 'DELETE FROM ' . $wpdb->prefix . 'pcc_countries' );
+		$wpdb->query( 'DELETE FROM ' . $wpdb->prefix . 'pcc_postal_codes' );
+		$wpdb->insert(
+			$wpdb->prefix . 'pcc_countries',
+			array(
+				'country_code' => 'IN',
+				'country_name' => 'India',
+			)
+		);
+		$wpdb->insert(
+			$wpdb->prefix . 'pcc_postal_codes',
+			array(
+				'country_code' => 'IN',
+				'postal_code'  => '001234',
+				'city'         => 'Example City',
+				'state'        => 'AS',
+			)
+		);
+	}
+
+	/**
+	 * A supported country and matching postal code return the location.
+	 */
+	public function test_lookup_returns_location_for_supported_country(): void {
+		$this->assertSame(
+			array(
+				'country_code' => 'IN',
+				'postal_code'  => '001234',
+				'city'         => 'Example City',
+				'state'        => 'AS',
+			),
+			$this->service->lookup_location( 'IN', '001234' )
+		);
+	}
+
+	/**
+	 * Country code casing and surrounding whitespace are normalized.
+	 */
+	public function test_lookup_normalizes_country_code(): void {
+		$this->assertSame( 'Example City', $this->service->lookup_location( ' in ', '001234 ' )['city'] );
+	}
+
+	/**
+	 * Postal-code formatting is preserved for countries with alphanumeric codes.
+	 */
+	public function test_lookup_preserves_country_specific_postal_formatting(): void {
+		global $wpdb;
+		$wpdb->insert(
+			$wpdb->prefix . 'pcc_countries',
+			array(
+				'country_code' => 'CA',
+				'country_name' => 'Canada',
+			)
+		);
+		$wpdb->insert(
+			$wpdb->prefix . 'pcc_postal_codes',
+			array(
+				'country_code' => 'CA',
+				'postal_code'  => 'A1A 1A1',
+				'city'         => 'Example Town',
+				'state'        => 'ON',
+			)
+		);
+
+		$this->assertSame( 'Example Town', $this->service->lookup_location( 'CA', 'A1A 1A1' )['city'] );
+	}
+
+	/**
+	 * Unsupported countries and unknown postal codes have no location.
+	 */
+	public function test_lookup_returns_null_for_unsupported_or_unknown_location(): void {
+		$this->assertNull( $this->service->lookup_location( 'US', '001234' ) );
+		$this->assertNull( $this->service->lookup_location( 'IN', '999999' ) );
+	}
+
+	/**
+	 * Invalid country codes and empty postal codes are rejected.
+	 */
+	public function test_lookup_rejects_invalid_inputs(): void {
+		$this->assertNull( $this->service->lookup_location( 'IND', '001234' ) );
+		$this->assertNull( $this->service->lookup_location( 'IN', '' ) );
+	}
+}

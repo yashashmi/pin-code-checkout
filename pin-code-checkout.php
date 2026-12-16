@@ -27,6 +27,8 @@ require_once PCC_PLUGIN_DIR . 'includes/class-pin-code-repository.php';
 require_once PCC_PLUGIN_DIR . 'includes/class-dataset-importer.php';
 require_once PCC_PLUGIN_DIR . 'includes/class-pin-code-service.php';
 require_once PCC_PLUGIN_DIR . 'includes/class-checkout-controller.php';
+require_once PCC_PLUGIN_DIR . 'includes/class-classic-checkout-integration.php';
+require_once PCC_PLUGIN_DIR . 'includes/class-block-checkout-integration.php';
 require_once PCC_PLUGIN_DIR . 'includes/class-pin-code-admin.php';
 require_once PCC_PLUGIN_DIR . 'includes/class-plugin.php';
 

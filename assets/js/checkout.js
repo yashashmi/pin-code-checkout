@@ -2,61 +2,68 @@
 	'use strict';
 
 	var request;
+	var requestId = 0;
 
-	function setFieldValue( selector, value ) {
+	function getValue( selector ) {
+		return String( $( selector ).first().val() || '' );
+	}
+
+	function setValue( selector, value ) {
 		var field = $( selector );
 
-		if ( ! field.length || ! value ) {
-			return;
+		if ( field.length && value ) {
+			field.val( value ).trigger( 'input' ).trigger( 'change' );
 		}
-
-		field.val( value ).trigger( 'input' ).trigger( 'change' );
 	}
 
-	function showMessage( message, isError ) {
-		var container = $( '#pcc-pin-message' );
+	function lookup( countryCode, postalCode, city, state ) {
+		var currentRequestId = ++requestId;
 
-		if ( ! container.length ) {
-			$( '#billing_postcode_field, #billing-postcode' ).first().closest( '.wc-block-components-text-input, .form-row, .wc-block-components-address-form__postcode' ).append( '<p id="pcc-pin-message" class="woocommerce-info" role="status"></p>' );
-			container = $( '#pcc-pin-message' );
-		}
-
-		container.text( message ).toggle( Boolean( message ) );
-		container.toggleClass( 'woocommerce-error', isError ).toggleClass( 'woocommerce-info', ! isError );
-	}
-
-	function lookup( pinCode ) {
 		if ( request ) {
 			request.abort();
 		}
 
 		request = $.post( config.ajaxUrl, {
-			action: 'pcc_lookup_pin_code',
+			action: 'pcc_lookup_postal_code',
 			nonce: config.nonce,
-			pin_code: pinCode
+			country_code: countryCode,
+			postal_code: postalCode
 		} );
 
 		request.done( function ( response ) {
-			if ( response.success && response.data ) {
-				setFieldValue( '#billing_city, #billing-city, input[name="billing_city"]', response.data.city );
-				setFieldValue( '#billing_state, #billing-state, select[name="billing_state"], input[name="billing_state"]', response.data.state_code || response.data.state );
-				showMessage( '', false );
+			var location;
+
+			if ( currentRequestId !== requestId || ! response.success || ! response.data || ! response.data.location ) {
 				return;
 			}
 
-			showMessage( response.data && response.data.message ? response.data.message : 'PIN code not found.', true );
-		} ).fail( function ( xhr, status ) {
-			if ( 'abort' !== status ) {
-				showMessage( 'Unable to look up this PIN code. Please enter the city and state manually.', true );
+			if ( getValue( '#billing_country, select[name="billing_country"]' ) !== countryCode || getValue( '#billing_postcode, input[name="billing_postcode"]' ).trim() !== postalCode ) {
+				return;
 			}
+
+			if ( getValue( '#billing_city, input[name="billing_city"]' ) !== city || getValue( '#billing_state, select[name="billing_state"], input[name="billing_state"]' ) !== state ) {
+				return;
+			}
+
+			location = response.data.location;
+			setValue( '#billing_city, input[name="billing_city"]', location.city );
+			setValue( '#billing_state, select[name="billing_state"], input[name="billing_state"]', location.state );
 		} );
 	}
 
-	$( document.body ).on( 'blur change', '#billing_postcode, #billing-postcode, input[name="billing_postcode"]', function () {
-		var pinCode = $( this ).val().replace( /\D/g, '' );
+	$( document.body ).on( 'blur', '#billing_postcode, input[name="billing_postcode"]', function () {
+		var countryCode = getValue( '#billing_country, select[name="billing_country"]' ).trim();
+		var postalCode  = String( $( this ).val() || '' ).trim();
 
-		if ( 6 === pinCode.length ) {
-			lookup( pinCode );
+		if ( ! countryCode || ! postalCode ) {
+			return;
 		}
+
+		lookup(
+			countryCode,
+			postalCode,
+			getValue( '#billing_city, input[name="billing_city"]' ),
+			getValue( '#billing_state, select[name="billing_state"], input[name="billing_state"]' )
+		);
 	} );
 }( jQuery, window.pccCheckout || {} ) );
