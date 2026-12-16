@@ -55,17 +55,17 @@ final class Pin_Code_Repository_Test extends WP_UnitTestCase {
 	public function test_create_tables_creates_country_and_postal_tables(): void {
 		global $wpdb;
 
+		Pin_Code_Repository::create_tables();
+
 		$countries_table = $wpdb->prefix . 'pcc_countries';
 		$postal_table    = $wpdb->prefix . 'pcc_postal_codes';
+		$country_columns = $wpdb->get_col( "DESCRIBE {$countries_table}" );
+		$postal_columns  = $wpdb->get_col( "DESCRIBE {$postal_table}" );
 
-		$this->assertSame(
-			$countries_table,
-			$wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $countries_table ) ) )
-		);
-		$this->assertSame(
-			$postal_table,
-			$wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $postal_table ) ) )
-		);
+		$this->assertContains( 'country_code', $country_columns );
+		$this->assertContains( 'country_name', $country_columns );
+		$this->assertContains( 'country_code', $postal_columns );
+		$this->assertContains( 'postal_code', $postal_columns );
 	}
 
 	/**
