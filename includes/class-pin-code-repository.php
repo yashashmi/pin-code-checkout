@@ -16,7 +16,7 @@ final class Pin_Code_Repository {
 	/**
 	 * Current database schema version.
 	 */
-	public const SCHEMA_VERSION = '1';
+	public const SCHEMA_VERSION = '2';
 
 	/**
 	 * Database table name.
@@ -40,6 +40,20 @@ final class Pin_Code_Repository {
 	private string $postal_codes_table_name;
 
 	/**
+	 * Country staging table name.
+	 *
+	 * @var string
+	 */
+	private string $countries_staging_table_name;
+
+	/**
+	 * Postal-code staging table name.
+	 *
+	 * @var string
+	 */
+	private string $postal_codes_staging_table_name;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param \wpdb|null $wpdb WordPress database object. Injected for testing.
@@ -49,6 +63,8 @@ final class Pin_Code_Repository {
 		$this->table_name              = $database->prefix . 'pcc_pin_codes';
 		$this->countries_table_name    = $database->prefix . 'pcc_countries';
 		$this->postal_codes_table_name = $database->prefix . 'pcc_postal_codes';
+		$this->countries_staging_table_name    = $database->prefix . 'pcc_countries_staging';
+		$this->postal_codes_staging_table_name = $database->prefix . 'pcc_postal_codes_staging';
 	}
 
 	/**
@@ -66,6 +82,8 @@ final class Pin_Code_Repository {
 		$charset_collate = $wpdb->get_charset_collate();
 		$countries_table = $wpdb->prefix . 'pcc_countries';
 		$postal_table    = $wpdb->prefix . 'pcc_postal_codes';
+		$countries_staging_table = $wpdb->prefix . 'pcc_countries_staging';
+		$postal_staging_table    = $wpdb->prefix . 'pcc_postal_codes_staging';
 
 		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 
@@ -81,6 +99,28 @@ final class Pin_Code_Repository {
 
 		dbDelta(
 			"CREATE TABLE {$postal_table} (
+				id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+				country_code varchar(2) NOT NULL,
+				postal_code varchar(32) NOT NULL,
+				city varchar(191) NOT NULL,
+				state varchar(191) NOT NULL,
+				PRIMARY KEY  (id),
+				UNIQUE KEY country_postal (country_code, postal_code)
+			) {$charset_collate};"
+		);
+
+		dbDelta(
+			"CREATE TABLE {$countries_staging_table} (
+				id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+				country_code varchar(2) NOT NULL,
+				country_name varchar(191) NOT NULL,
+				PRIMARY KEY  (id),
+				UNIQUE KEY country_code (country_code)
+			) {$charset_collate};"
+		);
+
+		dbDelta(
+			"CREATE TABLE {$postal_staging_table} (
 				id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
 				country_code varchar(2) NOT NULL,
 				postal_code varchar(32) NOT NULL,
@@ -148,6 +188,10 @@ final class Pin_Code_Repository {
 	 * @return bool
 	 */
 	public function is_country_supported( string $country_code ): bool {
+		if ( ! $this->is_dataset_ready() ) {
+			return false;
+		}
+
 		global $wpdb;
 
 		$country = $wpdb->get_var(
@@ -168,6 +212,10 @@ final class Pin_Code_Repository {
 	 * @return array{country_code:string,postal_code:string,city:string,state:string}|null
 	 */
 	public function find_location( string $country_code, string $postal_code ): ?array {
+		if ( ! $this->is_dataset_ready() ) {
+			return null;
+		}
+
 		global $wpdb;
 
 		$row = $wpdb->get_row(
@@ -180,6 +228,122 @@ final class Pin_Code_Repository {
 		);
 
 		return is_array( $row ) ? $row : null;
+	}
+
+	/**
+	 * Check whether a complete bundled dataset is available to lookups.
+	 *
+	 * @return bool
+	 */
+	public function is_dataset_ready(): bool {
+		return (bool) get_option( 'pcc_dataset_ready', false );
+	}
+
+	/**
+	 * Make country-aware lookups unavailable while a rebuild is in progress.
+	 *
+	 * @return void
+	 */
+	public function mark_dataset_unavailable(): void {
+		update_option( 'pcc_dataset_ready', false );
+	}
+
+	/**
+	 * Clear the staging tables before a fresh import.
+	 *
+	 * @return bool
+	 */
+	public function clear_staging_tables(): bool {
+		global $wpdb;
+		$countries_result = $wpdb->query( "DELETE FROM {$this->countries_staging_table_name}" );
+		$postal_result    = $wpdb->query( "DELETE FROM {$this->postal_codes_staging_table_name}" );
+
+		return false !== $countries_result && false !== $postal_result;
+	}
+
+	/**
+	 * Insert one country into the staging table.
+	 *
+	 * @param string $country_code Country code.
+	 * @param string $country_name Country name.
+	 * @return bool
+	 */
+	public function insert_staging_country( string $country_code, string $country_name ): bool {
+		global $wpdb;
+		$result = $wpdb->insert(
+			$this->countries_staging_table_name,
+			array(
+				'country_code' => $country_code,
+				'country_name' => $country_name,
+			),
+			array( '%s', '%s' )
+		);
+
+		return false !== $result;
+	}
+
+	/**
+	 * Insert a batch of postal rows, preserving the first duplicate row.
+	 *
+	 * @param array<int, array{country_code:string,postal_code:string,city:string,state:string}> $rows Postal rows.
+	 * @return bool
+	 */
+	public function insert_staging_postal_codes( array $rows ): bool {
+		global $wpdb;
+		if ( ! $rows ) {
+			return true;
+		}
+
+		$insert_keyword = ! empty( $wpdb->is_mysql ) ? 'INSERT IGNORE' : 'INSERT OR IGNORE';
+		$placeholders   = array_fill( 0, count( $rows ), '(%s, %s, %s, %s)' );
+		$values         = array();
+		foreach ( $rows as $row ) {
+			$values[] = $row['country_code'];
+			$values[] = $row['postal_code'];
+			$values[] = $row['city'];
+			$values[] = $row['state'];
+		}
+
+		$query = $wpdb->prepare(
+			"{$insert_keyword} INTO {$this->postal_codes_staging_table_name} (country_code, postal_code, city, state) VALUES " . implode( ', ', $placeholders ),
+			$values
+		);
+
+		return false !== $wpdb->query( $query );
+	}
+
+	/**
+	 * Replace active data from the validated staging tables.
+	 *
+	 * Dataset lookups remain unavailable until both table copies complete.
+	 *
+	 * @return bool
+	 */
+	public function activate_staged_dataset(): bool {
+		global $wpdb;
+		$this->mark_dataset_unavailable();
+
+		$countries_deleted = $wpdb->query( "DELETE FROM {$this->countries_table_name}" );
+		$postal_deleted    = $wpdb->query( "DELETE FROM {$this->postal_codes_table_name}" );
+		if ( false === $countries_deleted || false === $postal_deleted ) {
+			return false;
+		}
+
+		$countries_copied = $wpdb->query(
+			"INSERT INTO {$this->countries_table_name} (country_code, country_name)
+			SELECT country_code, country_name FROM {$this->countries_staging_table_name}"
+		);
+		$postal_copied = $wpdb->query(
+			"INSERT INTO {$this->postal_codes_table_name} (country_code, postal_code, city, state)
+			SELECT country_code, postal_code, city, state FROM {$this->postal_codes_staging_table_name}"
+		);
+
+		if ( false === $countries_copied || false === $postal_copied ) {
+			return false;
+		}
+
+		update_option( 'pcc_dataset_ready', true );
+		return true;
 	}
 
 	/**

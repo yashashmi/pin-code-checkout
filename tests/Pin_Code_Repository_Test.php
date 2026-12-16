@@ -25,6 +25,7 @@ final class Pin_Code_Repository_Test extends WP_UnitTestCase {
 		parent::set_up();
 		Pin_Code_Repository::create_tables();
 		$this->repository = new Pin_Code_Repository();
+		update_option( 'pcc_dataset_ready', true );
 
 		global $wpdb;
 		$wpdb->query( 'DELETE FROM ' . $wpdb->prefix . 'pcc_countries' );

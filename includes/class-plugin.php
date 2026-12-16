@@ -20,6 +20,7 @@ final class Plugin {
 	 */
 	public function register(): void {
 		self::maybe_upgrade_schema();
+		self::maybe_import_dataset();
 
 		$repository = new Pin_Code_Repository();
 		$service    = new Pin_Code_Service( $repository );
@@ -38,6 +39,28 @@ final class Plugin {
 	public static function activate(): void {
 		Pin_Code_Repository::create_tables();
 		update_option( 'pcc_schema_version', Pin_Code_Repository::SCHEMA_VERSION );
+		self::maybe_import_dataset();
+	}
+
+	/**
+	 * Import bundled postal data only when its version is not already active.
+	 *
+	 * This check also handles data-only plugin releases without rebuilding the
+	 * dataset on code-only releases.
+	 *
+	 * @return void
+	 */
+	public static function maybe_import_dataset(): void {
+		$repository = new Pin_Code_Repository();
+		$importer   = new Dataset_Importer(
+			$repository,
+			PCC_PLUGIN_DIR . 'data',
+			PCC_DATASET_VERSION
+		);
+
+		if ( ! $importer->import() ) {
+			error_log( 'Pin Code Checkout: bundled postal dataset import failed; country-aware lookups remain unavailable until a successful import.' );
+		}
 	}
 
 	/**

@@ -18,11 +18,13 @@
 defined( 'ABSPATH' ) || exit;
 
 define( 'PCC_VERSION', '0.1.1' );
+define( 'PCC_DATASET_VERSION', '1' );
 define( 'PCC_PLUGIN_FILE', __FILE__ );
 define( 'PCC_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'PCC_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 
 require_once PCC_PLUGIN_DIR . 'includes/class-pin-code-repository.php';
+require_once PCC_PLUGIN_DIR . 'includes/class-dataset-importer.php';
 require_once PCC_PLUGIN_DIR . 'includes/class-pin-code-service.php';
 require_once PCC_PLUGIN_DIR . 'includes/class-checkout-controller.php';
 require_once PCC_PLUGIN_DIR . 'includes/class-pin-code-admin.php';
