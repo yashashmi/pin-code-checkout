@@ -18,7 +18,7 @@ The plugin looks up a customer's city and state from the postal code entered dur
 ## Dataset ownership and delivery
 
 - The dataset is maintained by the plugin developer and shipped inside plugin releases. Site owners must not have an upload or edit interface for the postal-code list.
-- The India postal-code source CSV is stored at `data/postal-codes/IN.csv`. Its header is `pin_code,city,state`; keep country identification outside this file so this source format does not need a repeated country column. The requirements recorded 20,824 data lines, but the currently checked-in file has 18,699 data rows. Reconcile this difference with the intended source dataset.
+- The India postal-code source CSV is stored at `data/postal-codes/IN.csv`. Its header is `pin_code,city,state`; keep country identification outside this file so this source format does not need a repeated country column.
 - The agreed source organization is a country registry (for example, `countries.csv`) plus one postal-code file per country (for example, `postal-codes/IN.csv`). The importer associates each file with its country code and writes that code into database records.
 - Country records, including country code and name, are part of the bundled dataset. Add future country support by shipping country and postal-code data, not by adding country-specific lookup branches.
 - Postal data may contain about 150,000 records. Treat postal codes as text so leading zeroes and country-specific formatting are preserved.
@@ -38,17 +38,15 @@ The plugin looks up a customer's city and state from the postal code entered dur
 
 ## Decisions still needed during detailed design
 
-- Choose the background job mechanism and define how an interrupted or failed batch import resumes or reports failure. No progress or upload UI for site owners has been requested.
-- Confirm the exact country registry and per-country CSV headers when the developer-provided dataset is reviewed.
 - Decide how source state names map to the state values WooCommerce expects, especially for countries with configured state lists.
-- Confirm what validation and reporting the developer needs when a bundled file has malformed rows or duplicate country/postal-code pairs.
+- Confirm what validation and reporting the developer needs when a bundled file has malformed rows or duplicate country/postal-code pairs. Invalid records are currently skipped without importer status logging.
 
 ## Approved architecture direction
 
 - Keep responsibilities separate: repository/database access, lookup and validation service, dataset import/version lifecycle, and checkout-specific integrations.
 - Use separate integrations for classic checkout and Checkout Blocks, with both calling the shared lookup service.
 - Use WordPress and WooCommerce APIs where suitable. Use `$wpdb->prepare()` for dynamic query values, capability/nonce checks for any future privileged actions, and appropriate sanitization and escaping.
-- Preserve the existing checkout behavior while foundational database work is introduced. Remove or replace the existing owner-facing CSV importer only as part of a discussed and approved module that implements the no-owner-upload requirement.
+- Preserve the existing checkout behavior while foundational database work is introduced. The dataset is shipped and imported by the plugin; no owner-facing CSV upload or editing workflow is included.
 - Ensure database code works with MySQL/MariaDB and the WordPress Studio SQLite setup.
 
 ## Development and approval workflow
@@ -61,23 +59,21 @@ The plugin looks up a customer's city and state from the postal code entered dur
 
 ## Current implementation status
 
-Status last checked: 2026-12-16.
+Status last checked: 2026-12-17.
 
 - The database foundation module has been implemented: a country table, a country-aware postal-code table, repository lookup methods, and a separate schema-version check. The legacy PIN table and current checkout path were retained during this step.
 - The India source CSV is at `data/postal-codes/IN.csv`; `data/countries.csv` identifies it as India.
-- A synchronous activation and dataset-version importer is implemented. It validates file headers, processes postal rows in batches of 500, skips invalid rows, stages full dataset rebuilds, and keeps country-aware lookups unavailable until a successful import finishes.
+- A synchronous activation and dataset-version importer is implemented. It validates file headers, processes postal rows in batches, skips invalid rows, stages full dataset rebuilds, and keeps country-aware lookups unavailable until a successful import finishes. Cron-based importing and importer status logging are deferred.
 - Dataset version `1` is tracked separately from schema version `2` and plugin version `0.1.1`. A dataset-version change triggers an import on plugin load; an unchanged version skips re-imports.
-- Repository unit tests were added for table creation, data-driven country support, country-scoped lookup, missing records, and duplicate-key behavior.
+- Repository and checkout unit tests cover table creation, data-driven country support, country-scoped lookup, missing records, duplicate-key behavior, and the lookup endpoint.
 - PHPUnit configuration and Composer development dependencies were added. The configured test stack uses PHPUnit 10.5 and PHPUnit Polyfills 2.x; the CI workflow uses MySQL 8.0 and PHP 8.1 to 8.3.
 - Composer dependencies installed successfully after correcting the Polyfills constraint. PHP syntax checks passed for the changed PHP files, and PHPUnit 10.5 starts.
-- The PHPUnit suite passed against the dedicated MySQL `wordpress_tests` database: 15 tests and 37 assertions. The full bundled-dataset test took about 4 seconds and imported 18,688 records, skipping 11 rows with blank city values. PHPUnit reports existing deprecations; the legacy duplicate-key test also emits an expected database warning.
-- Importer status logging is deferred for a later module, as agreed.
-- Studio SQLite smoke checks are separate from the PHPUnit suite and still need to be performed.
+- The PHPUnit suite passed against the dedicated MySQL test database. PHPUnit reports existing deprecations; the legacy duplicate-key test also emits an expected database warning.
+- The importer skips invalid records without exposing importer status in the UI or logs; status reporting is deferred.
+- Studio SQLite smoke checks passed, including dataset availability and a country-aware lookup.
 
 ## Next planned work
 
-1. Reconcile the current CSV's 18,699 data rows with the 20,824-row count recorded above, and perform a Studio SQLite smoke check.
-2. Discuss and implement country-aware checkout lookup for classic checkout and Checkout Blocks after the developer approves that module.
-3. Address the existing CSV admin importer so the released plugin has no site-owner dataset upload provision.
+1. Discuss and implement state-value mapping for countries whose source data does not already use WooCommerce's expected state values.
 
 Update the status and next steps as work is completed so this file remains a reliable handoff brief.
