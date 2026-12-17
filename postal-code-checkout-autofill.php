@@ -1,15 +1,14 @@
 <?php
 /**
- * Plugin Name:       Pin Code Checkout
- * Plugin URI:        https://example.com/
- * Description:       Looks up city and state from an Indian PIN code during WooCommerce checkout.
+ * Plugin Name:       Postal Code Checkout Autofill
+ * Description:       Automatically fills city and state during WooCommerce checkout from a country-aware postal-code dataset.
  * Version:           0.1.1
  * Requires at least: 6.6
  * Requires PHP:      8.1
  * Author:            Taajir Ecom Services
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain:       pin-code-checkout
+ * Text Domain:       postal-code-checkout-autofill
  * Domain Path:       /languages
  *
  * @package PinCodeCheckout
@@ -47,7 +46,7 @@ add_action(
 
 					printf(
 						'<div class="notice notice-warning"><p>%s</p></div>',
-						esc_html__( 'Pin Code Checkout requires WooCommerce to be active.', 'pin-code-checkout' )
+						esc_html__( 'Postal Code Checkout Autofill requires WooCommerce to be active.', 'postal-code-checkout-autofill' )
 					);
 				}
 			);

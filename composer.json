@@ -1,5 +1,5 @@
 {
-	"name": "taajir/pin-code-checkout",
+	"name": "taajir/postal-code-checkout-autofill",
 	"description": "WooCommerce checkout city and state lookup by postal code.",
 	"type": "wordpress-plugin",
 	"require": {

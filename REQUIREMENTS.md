@@ -1,4 +1,4 @@
-# Pin Code Checkout: Requirements and Project Context
+# Postal Code Checkout Autofill: Requirements and Project Context
 
 Use this document as the handoff brief when continuing work on this plugin from another chat or machine. The repository-level `AGENTS.md` remains authoritative for the collaboration and approval workflow.
 

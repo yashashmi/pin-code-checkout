@@ -61,7 +61,7 @@ final class Plugin {
 		);
 
 		if ( ! $importer->import() ) {
-			error_log( 'Pin Code Checkout: bundled postal dataset import failed; country-aware lookups remain unavailable until a successful import.' );
+			error_log( 'Postal Code Checkout Autofill: bundled postal dataset import failed; country-aware lookups remain unavailable until a successful import.' );
 		}
 	}
 
