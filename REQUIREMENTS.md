@@ -36,9 +36,10 @@ The plugin looks up a customer's city and state from the postal code entered dur
 - During a rebuild, treat the dataset as unavailable to lookups. A lookup during that window returns no location; checkout silently leaves city and state as they are. Do not expose partially imported rows as live lookup results.
 - Site owners do not manage the dataset; do not add a CSV upload page or manual data editing workflow.
 
-## Decisions still needed during detailed design
+## Next-release requirements
 
-- Confirm what validation and reporting the developer needs when a bundled file has malformed rows or duplicate country/postal-code pairs. Invalid records are currently skipped without importer status logging.
+- Add plugin-specific logging for dataset import start, completion, failure, skipped records, and database errors. Invalid records remain skipped, but their status should be available through the logging system.
+- Add lookup failure logging suitable for support diagnostics without exposing errors in the shopper-facing checkout.
 
 ## Approved architecture direction
 
@@ -62,18 +63,19 @@ Status last checked: 2026-12-17.
 
 - The database foundation module has been implemented: a country table, a country-aware postal-code table, repository lookup methods, and a separate schema-version check. The legacy PIN table and current checkout path were retained during this step.
 - The India source CSV is at `data/postal-codes/IN.csv`; `data/countries.csv` identifies it as India.
-- A synchronous activation and dataset-version importer is implemented. It validates file headers, processes postal rows in batches, skips invalid rows, stages full dataset rebuilds, and keeps country-aware lookups unavailable until a successful import finishes. Cron-based importing and importer status logging are deferred.
+- A synchronous activation and dataset-version importer is implemented. It validates file headers, processes postal rows in batches, skips invalid rows, stages full dataset rebuilds, and keeps country-aware lookups unavailable until a successful import finishes. Cron-based importing is deferred; importer and lookup status logging are planned for the next release.
 - State values are normalized during lookup against WooCommerce's configured country states. Existing state codes are preserved, source state names are converted to their WooCommerce codes, and unmapped values are left unchanged only when the country has no configured state list.
 - Dataset version `1` is tracked separately from schema version `2` and plugin version `0.1.1`. A dataset-version change triggers an import on plugin load; an unchanged version skips re-imports.
 - Repository and checkout unit tests cover table creation, data-driven country support, country-scoped lookup, missing records, duplicate-key behavior, and the lookup endpoint.
 - PHPUnit configuration and Composer development dependencies were added. The configured test stack uses PHPUnit 10.5 and PHPUnit Polyfills 2.x; the CI workflow uses MySQL 8.0 and PHP 8.1 to 8.3.
 - Composer dependencies installed successfully after correcting the Polyfills constraint. PHP syntax checks passed for the changed PHP files, and PHPUnit 10.5 starts.
 - The PHPUnit suite passed against the dedicated MySQL test database. PHPUnit reports existing deprecations; the legacy duplicate-key test also emits an expected database warning.
-- The importer skips invalid records without exposing importer status in the UI or logs; status reporting is deferred.
+- The importer skips invalid records without exposing importer status in the UI or logs; status reporting is planned for the next release.
 - Studio SQLite smoke checks passed, including dataset availability and a country-aware lookup.
 
 ## Next planned work
 
-No additional product requirements are currently scheduled. Importer status reporting and future country datasets remain separate follow-up modules.
+1. Implement the next-release logging requirements above.
+2. Add future country datasets as their source files become available.
 
 Update the status and next steps as work is completed so this file remains a reliable handoff brief.
