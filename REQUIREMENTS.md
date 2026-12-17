@@ -38,7 +38,6 @@ The plugin looks up a customer's city and state from the postal code entered dur
 
 ## Decisions still needed during detailed design
 
-- Decide how source state names map to the state values WooCommerce expects, especially for countries with configured state lists.
 - Confirm what validation and reporting the developer needs when a bundled file has malformed rows or duplicate country/postal-code pairs. Invalid records are currently skipped without importer status logging.
 
 ## Approved architecture direction
@@ -64,6 +63,7 @@ Status last checked: 2026-12-17.
 - The database foundation module has been implemented: a country table, a country-aware postal-code table, repository lookup methods, and a separate schema-version check. The legacy PIN table and current checkout path were retained during this step.
 - The India source CSV is at `data/postal-codes/IN.csv`; `data/countries.csv` identifies it as India.
 - A synchronous activation and dataset-version importer is implemented. It validates file headers, processes postal rows in batches, skips invalid rows, stages full dataset rebuilds, and keeps country-aware lookups unavailable until a successful import finishes. Cron-based importing and importer status logging are deferred.
+- State values are normalized during lookup against WooCommerce's configured country states. Existing state codes are preserved, source state names are converted to their WooCommerce codes, and unmapped values are left unchanged only when the country has no configured state list.
 - Dataset version `1` is tracked separately from schema version `2` and plugin version `0.1.1`. A dataset-version change triggers an import on plugin load; an unchanged version skips re-imports.
 - Repository and checkout unit tests cover table creation, data-driven country support, country-scoped lookup, missing records, duplicate-key behavior, and the lookup endpoint.
 - PHPUnit configuration and Composer development dependencies were added. The configured test stack uses PHPUnit 10.5 and PHPUnit Polyfills 2.x; the CI workflow uses MySQL 8.0 and PHP 8.1 to 8.3.
@@ -74,6 +74,6 @@ Status last checked: 2026-12-17.
 
 ## Next planned work
 
-1. Discuss and implement state-value mapping for countries whose source data does not already use WooCommerce's expected state values.
+No additional product requirements are currently scheduled. Importer status reporting and future country datasets remain separate follow-up modules.
 
 Update the status and next steps as work is completed so this file remains a reliable handoff brief.

@@ -67,6 +67,50 @@ final class Pin_Code_Service {
 			return null;
 		}
 
-		return $this->repository->find_location( $country_code, $postal_code );
+		$location = $this->repository->find_location( $country_code, $postal_code );
+		if ( null === $location ) {
+			return null;
+		}
+
+		$location['state'] = $this->map_state_to_woocommerce_code( $country_code, $location['state'] );
+
+		return $location;
+	}
+
+	/**
+	 * Convert a source state name to the code expected by WooCommerce.
+	 *
+	 * @param string $country_code Country code.
+	 * @param string $state        Source state value.
+	 * @return string WooCommerce state code, or an empty value when a configured
+	 *                state list does not contain the source value.
+	 */
+	private function map_state_to_woocommerce_code( string $country_code, string $state ): string {
+		$states = array();
+		$woocommerce = function_exists( 'WC' ) ? WC() : null;
+
+		if ( $woocommerce && isset( $woocommerce->countries ) && $woocommerce->countries ) {
+			$states = $woocommerce->countries->get_states( $country_code );
+		}
+
+		$states = apply_filters( 'pcc_woocommerce_states', $states, $country_code );
+
+		if ( ! is_array( $states ) || empty( $states ) ) {
+			return $state;
+		}
+
+		foreach ( $states as $code => $name ) {
+			if ( 0 === strcasecmp( trim( (string) $code ), trim( $state ) ) ) {
+				return (string) $code;
+			}
+		}
+
+		foreach ( $states as $code => $name ) {
+			if ( 0 === strcasecmp( trim( (string) $name ), trim( $state ) ) ) {
+				return (string) $code;
+			}
+		}
+
+		return '';
 	}
 }

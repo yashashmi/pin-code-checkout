@@ -72,6 +72,33 @@ final class Country_Lookup_Service_Test extends WP_UnitTestCase {
 	}
 
 	/**
+	 * A source state name is converted to WooCommerce's state code.
+	 */
+	public function test_lookup_maps_state_name_to_woocommerce_code(): void {
+		global $wpdb;
+		add_filter(
+			'pcc_woocommerce_states',
+			static function ( array $states, string $country_code ): array {
+				return 'IN' === $country_code ? array( 'AS' => 'Assam' ) : $states;
+			},
+			10,
+			2
+		);
+		$wpdb->insert(
+			$wpdb->prefix . 'pcc_postal_codes',
+			array(
+				'country_code' => 'IN',
+				'postal_code'  => '001235',
+				'city'         => 'Example City',
+				'state'        => 'Assam',
+			)
+		);
+
+		$this->assertSame( 'AS', $this->service->lookup_location( 'IN', '001235' )['state'] );
+		remove_all_filters( 'pcc_woocommerce_states' );
+	}
+
+	/**
 	 * Postal-code formatting is preserved for countries with alphanumeric codes.
 	 */
 	public function test_lookup_preserves_country_specific_postal_formatting(): void {
