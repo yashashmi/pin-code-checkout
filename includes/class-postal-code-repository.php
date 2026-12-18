@@ -1,18 +1,18 @@
 <?php
 /**
- * PIN code persistence.
+ * postal code persistence.
  *
- * @package PinCodeCheckout
+ * @package PostalCodeCheckout
  */
 
-namespace PinCodeCheckout;
+namespace PostalCodeCheckout;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Provides database access for PIN code records.
+ * Provides database access for postal code records.
  */
-final class Pin_Code_Repository {
+final class Postal_Code_Repository {
 	/**
 	 * Maximum postal rows per SQL insert, keeping SQLite bind counts below 999.
 	 */
@@ -167,9 +167,9 @@ final class Pin_Code_Repository {
 	}
 
 	/**
-	 * Find a record by PIN code.
+	 * Find a record by postal code.
 	 *
-	 * @param string $pin_code Six-digit PIN code.
+	 * @param string $pin_code Six-digit postal code.
 	 * @return array{pin_code:string,city:string,state:string}|null
 	 */
 	public function find_by_pin_code( string $pin_code ): ?array {
@@ -359,9 +359,9 @@ final class Pin_Code_Repository {
 	}
 
 	/**
-	 * Insert or update a PIN code record.
+	 * Insert or update a postal code record.
 	 *
-	 * @param string $pin_code PIN code.
+	 * @param string $pin_code postal code.
 	 * @param string $city City name.
 	 * @param string $state State name.
 	 * @return bool

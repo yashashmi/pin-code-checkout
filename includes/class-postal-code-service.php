@@ -1,38 +1,38 @@
 <?php
 /**
- * PIN code lookup business logic.
+ * postal code lookup business logic.
  *
- * @package PinCodeCheckout
+ * @package PostalCodeCheckout
  */
 
-namespace PinCodeCheckout;
+namespace PostalCodeCheckout;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Validates and resolves PIN codes.
+ * Validates and resolves postal codes.
  */
-final class Pin_Code_Service {
+final class Postal_Code_Service {
 	/**
 	 * Repository.
 	 *
-	 * @var Pin_Code_Repository
+	 * @var Postal_Code_Repository
 	 */
-	private Pin_Code_Repository $repository;
+	private Postal_Code_Repository $repository;
 
 	/**
 	 * Constructor.
 	 *
-	 * @param Pin_Code_Repository $repository Repository implementation.
+	 * @param Postal_Code_Repository $repository Repository implementation.
 	 */
-	public function __construct( Pin_Code_Repository $repository ) {
+	public function __construct( Postal_Code_Repository $repository ) {
 		$this->repository = $repository;
 	}
 
 	/**
-	 * Look up a PIN code.
+	 * Look up a postal code.
 	 *
-	 * @param string $pin_code User-provided PIN code.
+	 * @param string $pin_code User-provided postal code.
 	 * @return array{pin_code:string,city:string,state:string}|null
 	 */
 	public function lookup( string $pin_code ): ?array {
@@ -93,7 +93,7 @@ final class Pin_Code_Service {
 			$states = $woocommerce->countries->get_states( $country_code );
 		}
 
-		$states = apply_filters( 'pcc_woocommerce_states', $states, $country_code );
+		$states = apply_filters( 'pca_woocommerce_states', $states, $country_code );
 
 		if ( ! is_array( $states ) || empty( $states ) ) {
 			return $state;

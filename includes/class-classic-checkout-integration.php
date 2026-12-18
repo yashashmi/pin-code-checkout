@@ -2,10 +2,10 @@
 /**
  * Classic WooCommerce checkout integration.
  *
- * @package PinCodeCheckout
+ * @package PostalCodeCheckout
  */
 
-namespace PinCodeCheckout;
+namespace PostalCodeCheckout;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -32,21 +32,21 @@ final class Classic_Checkout_Integration {
 			return;
 		}
 
-		$script_path = PCC_PLUGIN_DIR . 'assets/js/checkout.js';
+		$script_path = PCA_PLUGIN_DIR . 'assets/js/checkout.js';
 		wp_enqueue_script(
-			'pcc-checkout',
-			PCC_PLUGIN_URL . 'assets/js/checkout.js',
+			'pca-checkout',
+			PCA_PLUGIN_URL . 'assets/js/checkout.js',
 			array( 'jquery' ),
 			(string) filemtime( $script_path ),
 			true
 		);
 
 		wp_localize_script(
-			'pcc-checkout',
-			'pccCheckout',
+			'pca-checkout',
+			'pcaCheckout',
 			array(
 				'ajaxUrl' => admin_url( 'admin-ajax.php' ),
-				'nonce'   => wp_create_nonce( 'pcc_lookup_postal_code' ),
+				'nonce'   => wp_create_nonce( 'pca_lookup_postal_code' ),
 			)
 		);
 	}

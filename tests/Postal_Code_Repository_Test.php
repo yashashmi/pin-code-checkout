@@ -1,30 +1,30 @@
 <?php
 /**
- * PIN code repository tests.
+ * postal code repository tests.
  *
- * @package PinCodeCheckout
+ * @package PostalCodeCheckout
  */
 
-use PinCodeCheckout\Pin_Code_Repository;
+use PostalCodeCheckout\Postal_Code_Repository;
 
 /**
  * Tests country and postal-code persistence.
  */
-final class Pin_Code_Repository_Test extends WP_UnitTestCase {
+final class Postal_Code_Repository_Test extends WP_UnitTestCase {
 	/**
 	 * Repository under test.
 	 *
-	 * @var Pin_Code_Repository
+	 * @var Postal_Code_Repository
 	 */
-	private Pin_Code_Repository $repository;
+	private Postal_Code_Repository $repository;
 
 	/**
 	 * Set up tables and repository.
 	 */
 	public function set_up(): void {
 		parent::set_up();
-		Pin_Code_Repository::create_tables();
-		$this->repository = new Pin_Code_Repository();
+		Postal_Code_Repository::create_tables();
+		$this->repository = new Postal_Code_Repository();
 		update_option( 'pcc_dataset_ready', true );
 
 		global $wpdb;
@@ -56,7 +56,7 @@ final class Pin_Code_Repository_Test extends WP_UnitTestCase {
 	public function test_create_tables_creates_country_and_postal_tables(): void {
 		global $wpdb;
 
-		Pin_Code_Repository::create_tables();
+		Postal_Code_Repository::create_tables();
 
 		$countries_table = $wpdb->prefix . 'pcc_countries';
 		$postal_table    = $wpdb->prefix . 'pcc_postal_codes';

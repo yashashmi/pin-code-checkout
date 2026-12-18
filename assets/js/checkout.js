@@ -24,7 +24,7 @@
 		}
 
 		request = $.post( config.ajaxUrl, {
-			action: 'pcc_lookup_postal_code',
+			action: 'pca_lookup_postal_code',
 			nonce: config.nonce,
 			country_code: countryCode,
 			postal_code: postalCode
@@ -66,4 +66,4 @@
 			getValue( '#billing_state, select[name="billing_state"], input[name="billing_state"]' )
 		);
 	} );
-}( jQuery, window.pccCheckout || {} ) );
+}( jQuery, window.pcaCheckout || {} ) );

@@ -22,7 +22,7 @@
 	function lookup( countryCode, postalCode, originalBilling, shippingAddress ) {
 		var currentRequestId = ++requestId;
 		var body = new URLSearchParams( {
-			action: 'pcc_lookup_postal_code',
+			action: 'pca_lookup_postal_code',
 			nonce: config.nonce,
 			country_code: countryCode,
 			postal_code: postalCode
@@ -122,4 +122,4 @@
 			customerData.shippingAddress
 		);
 	} );
-}( window.pccCheckout || {} ) );
+}( window.pcaCheckout || {} ) );

@@ -2,12 +2,12 @@
 /**
  * Checkout lookup endpoint tests.
  *
- * @package PinCodeCheckout
+ * @package PostalCodeCheckout
  */
 
-use PinCodeCheckout\Checkout_Controller;
-use PinCodeCheckout\Pin_Code_Repository;
-use PinCodeCheckout\Pin_Code_Service;
+use PostalCodeCheckout\Checkout_Controller;
+use PostalCodeCheckout\Postal_Code_Repository;
+use PostalCodeCheckout\Postal_Code_Service;
 
 /**
  * Tests the country-aware checkout AJAX response.
@@ -18,7 +18,7 @@ final class Checkout_Controller_Test extends WP_Ajax_UnitTestCase {
 	 */
 	public function set_up(): void {
 		parent::set_up();
-		Pin_Code_Repository::create_tables();
+		Postal_Code_Repository::create_tables();
 		update_option( 'pcc_dataset_ready', true );
 
 		global $wpdb;
@@ -41,7 +41,7 @@ final class Checkout_Controller_Test extends WP_Ajax_UnitTestCase {
 			)
 		);
 
-		$controller = new Checkout_Controller( new Pin_Code_Service( new Pin_Code_Repository() ) );
+		$controller = new Checkout_Controller( new Postal_Code_Service( new Postal_Code_Repository() ) );
 		$controller->register();
 	}
 
@@ -50,13 +50,13 @@ final class Checkout_Controller_Test extends WP_Ajax_UnitTestCase {
 	 */
 	public function test_ajax_returns_matching_location(): void {
 		$_POST = array(
-			'nonce'        => wp_create_nonce( 'pcc_lookup_postal_code' ),
+			'nonce'        => wp_create_nonce( 'pca_lookup_postal_code' ),
 			'country_code' => 'IN',
 			'postal_code'  => '001234',
 		);
 
 		try {
-			$this->_handleAjax( 'pcc_lookup_postal_code' );
+			$this->_handleAjax( 'pca_lookup_postal_code' );
 		} catch ( WPAjaxDieContinueException $exception ) {
 			// Expected: wp_send_json_success() terminates the AJAX request.
 		}
@@ -72,13 +72,13 @@ final class Checkout_Controller_Test extends WP_Ajax_UnitTestCase {
 	 */
 	public function test_ajax_silently_returns_null_for_missing_location(): void {
 		$_POST = array(
-			'nonce'        => wp_create_nonce( 'pcc_lookup_postal_code' ),
+			'nonce'        => wp_create_nonce( 'pca_lookup_postal_code' ),
 			'country_code' => 'US',
 			'postal_code'  => '001234',
 		);
 
 		try {
-			$this->_handleAjax( 'pcc_lookup_postal_code' );
+			$this->_handleAjax( 'pca_lookup_postal_code' );
 		} catch ( WPAjaxDieContinueException $exception ) {
 			// Expected: wp_send_json_success() terminates the AJAX request.
 		}

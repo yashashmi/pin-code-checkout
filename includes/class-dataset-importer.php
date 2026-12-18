@@ -2,10 +2,10 @@
 /**
  * Imports the bundled country and postal-code dataset.
  *
- * @package PinCodeCheckout
+ * @package PostalCodeCheckout
  */
 
-namespace PinCodeCheckout;
+namespace PostalCodeCheckout;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -16,9 +16,9 @@ final class Dataset_Importer {
 	/**
 	 * Repository used for staging and activation.
 	 *
-	 * @var Pin_Code_Repository
+	 * @var Postal_Code_Repository
 	 */
-	private Pin_Code_Repository $repository;
+	private Postal_Code_Repository $repository;
 
 	/**
 	 * Directory containing the countries.csv and postal-codes directory.
@@ -44,12 +44,12 @@ final class Dataset_Importer {
 	/**
 	 * Constructor.
 	 *
-	 * @param Pin_Code_Repository $repository     Dataset repository.
+	 * @param Postal_Code_Repository $repository     Dataset repository.
 	 * @param string              $data_directory Dataset directory.
 	 * @param string              $dataset_version Bundled dataset version.
 	 * @param int                 $batch_size     Maximum rows per write batch.
 	 */
-	public function __construct( Pin_Code_Repository $repository, string $data_directory, string $dataset_version, int $batch_size = 500 ) {
+	public function __construct( Postal_Code_Repository $repository, string $data_directory, string $dataset_version, int $batch_size = 500 ) {
 		$this->repository     = $repository;
 		$this->data_directory = untrailingslashit( $data_directory );
 		$this->dataset_version = $dataset_version;

@@ -2,11 +2,11 @@
 /**
  * Bundled dataset importer tests.
  *
- * @package PinCodeCheckout
+ * @package PostalCodeCheckout
  */
 
-use PinCodeCheckout\Dataset_Importer;
-use PinCodeCheckout\Pin_Code_Repository;
+use PostalCodeCheckout\Dataset_Importer;
+use PostalCodeCheckout\Postal_Code_Repository;
 
 /**
  * Tests importing bundled country and postal-code CSV files.
@@ -22,18 +22,18 @@ final class Dataset_Importer_Test extends WP_UnitTestCase {
 	/**
 	 * Repository under test.
 	 *
-	 * @var Pin_Code_Repository
+	 * @var Postal_Code_Repository
 	 */
-	private Pin_Code_Repository $repository;
+	private Postal_Code_Repository $repository;
 
 	/**
 	 * Prepare empty dataset tables and temporary CSV files.
 	 */
 	public function set_up(): void {
 		parent::set_up();
-		Pin_Code_Repository::create_tables();
-		$this->repository = new Pin_Code_Repository();
-		$this->data_dir   = sys_get_temp_dir() . '/pcc-dataset-' . wp_generate_uuid4();
+		Postal_Code_Repository::create_tables();
+		$this->repository = new Postal_Code_Repository();
+		$this->data_dir   = sys_get_temp_dir() . '/pca-dataset-' . wp_generate_uuid4();
 		wp_mkdir_p( $this->data_dir . '/postal-codes' );
 		update_option( 'pcc_dataset_version', '' );
 		update_option( 'pcc_dataset_ready', false );
@@ -85,7 +85,7 @@ final class Dataset_Importer_Test extends WP_UnitTestCase {
 		$importer = new Dataset_Importer(
 			$this->repository,
 			dirname( __DIR__ ) . '/data',
-			PCC_DATASET_VERSION
+			PCA_DATASET_VERSION
 		);
 
 		$this->assertTrue( $importer->import() );

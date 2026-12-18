@@ -2,11 +2,11 @@
 /**
  * Country-aware lookup service tests.
  *
- * @package PinCodeCheckout
+ * @package PostalCodeCheckout
  */
 
-use PinCodeCheckout\Pin_Code_Repository;
-use PinCodeCheckout\Pin_Code_Service;
+use PostalCodeCheckout\Postal_Code_Repository;
+use PostalCodeCheckout\Postal_Code_Service;
 
 /**
  * Tests country-scoped postal lookups.
@@ -15,17 +15,17 @@ final class Country_Lookup_Service_Test extends WP_UnitTestCase {
 	/**
 	 * Service under test.
 	 *
-	 * @var Pin_Code_Service
+	 * @var Postal_Code_Service
 	 */
-	private Pin_Code_Service $service;
+	private Postal_Code_Service $service;
 
 	/**
 	 * Prepare clean country-aware tables and a ready dataset.
 	 */
 	public function set_up(): void {
 		parent::set_up();
-		Pin_Code_Repository::create_tables();
-		$this->service = new Pin_Code_Service( new Pin_Code_Repository() );
+		Postal_Code_Repository::create_tables();
+		$this->service = new Postal_Code_Service( new Postal_Code_Repository() );
 		update_option( 'pcc_dataset_ready', true );
 
 		global $wpdb;
@@ -77,7 +77,7 @@ final class Country_Lookup_Service_Test extends WP_UnitTestCase {
 	public function test_lookup_maps_state_name_to_woocommerce_code(): void {
 		global $wpdb;
 		add_filter(
-			'pcc_woocommerce_states',
+			'pca_woocommerce_states',
 			static function ( array $states, string $country_code ): array {
 				return 'IN' === $country_code ? array( 'AS' => 'Assam' ) : $states;
 			},
@@ -95,7 +95,7 @@ final class Country_Lookup_Service_Test extends WP_UnitTestCase {
 		);
 
 		$this->assertSame( 'AS', $this->service->lookup_location( 'IN', '001235' )['state'] );
-		remove_all_filters( 'pcc_woocommerce_states' );
+		remove_all_filters( 'pca_woocommerce_states' );
 	}
 
 	/**

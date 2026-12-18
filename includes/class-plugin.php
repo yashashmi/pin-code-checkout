@@ -2,10 +2,10 @@
 /**
  * Plugin orchestration.
  *
- * @package PinCodeCheckout
+ * @package PostalCodeCheckout
  */
 
-namespace PinCodeCheckout;
+namespace PostalCodeCheckout;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -22,8 +22,8 @@ final class Plugin {
 		self::maybe_upgrade_schema();
 		self::maybe_import_dataset();
 
-		$repository = new Pin_Code_Repository();
-		$service    = new Pin_Code_Service( $repository );
+		$repository = new Postal_Code_Repository();
+		$service    = new Postal_Code_Service( $repository );
 		$controller = new Checkout_Controller( $service );
 		$classic_checkout = new Classic_Checkout_Integration();
 		$block_checkout   = new Block_Checkout_Integration();
@@ -39,8 +39,8 @@ final class Plugin {
 	 * @return void
 	 */
 	public static function activate(): void {
-		Pin_Code_Repository::create_tables();
-		update_option( 'pcc_schema_version', Pin_Code_Repository::SCHEMA_VERSION );
+		Postal_Code_Repository::create_tables();
+		update_option( 'pcc_schema_version', Postal_Code_Repository::SCHEMA_VERSION );
 		self::maybe_import_dataset();
 	}
 
@@ -53,11 +53,11 @@ final class Plugin {
 	 * @return void
 	 */
 	public static function maybe_import_dataset(): void {
-		$repository = new Pin_Code_Repository();
+		$repository = new Postal_Code_Repository();
 		$importer   = new Dataset_Importer(
 			$repository,
-			PCC_PLUGIN_DIR . 'data',
-			PCC_DATASET_VERSION
+			PCA_PLUGIN_DIR . 'data',
+			PCA_DATASET_VERSION
 		);
 
 		if ( ! $importer->import() ) {
@@ -74,12 +74,12 @@ final class Plugin {
 	 * @return void
 	 */
 	private static function maybe_upgrade_schema(): void {
-		if ( Pin_Code_Repository::SCHEMA_VERSION === get_option( 'pcc_schema_version' ) ) {
+		if ( Postal_Code_Repository::SCHEMA_VERSION === get_option( 'pcc_schema_version' ) ) {
 			return;
 		}
 
-		Pin_Code_Repository::create_tables();
-		update_option( 'pcc_schema_version', Pin_Code_Repository::SCHEMA_VERSION );
+		Postal_Code_Repository::create_tables();
+		update_option( 'pcc_schema_version', Postal_Code_Repository::SCHEMA_VERSION );
 	}
 
 	/**

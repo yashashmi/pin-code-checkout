@@ -2,10 +2,10 @@
 /**
  * WooCommerce checkout integration.
  *
- * @package PinCodeCheckout
+ * @package PostalCodeCheckout
  */
 
-namespace PinCodeCheckout;
+namespace PostalCodeCheckout;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -16,16 +16,16 @@ final class Checkout_Controller {
 	/**
 	 * Lookup service.
 	 *
-	 * @var Pin_Code_Service
+	 * @var Postal_Code_Service
 	 */
-	private Pin_Code_Service $service;
+	private Postal_Code_Service $service;
 
 	/**
 	 * Constructor.
 	 *
-	 * @param Pin_Code_Service $service Lookup service.
+	 * @param Postal_Code_Service $service Lookup service.
 	 */
-	public function __construct( Pin_Code_Service $service ) {
+	public function __construct( Postal_Code_Service $service ) {
 		$this->service = $service;
 	}
 
@@ -35,8 +35,8 @@ final class Checkout_Controller {
 	 * @return void
 	 */
 	public function register(): void {
-		add_action( 'wp_ajax_pcc_lookup_postal_code', array( $this, 'lookup_postal_code' ) );
-		add_action( 'wp_ajax_nopriv_pcc_lookup_postal_code', array( $this, 'lookup_postal_code' ) );
+		add_action( 'wp_ajax_pca_lookup_postal_code', array( $this, 'lookup_postal_code' ) );
+		add_action( 'wp_ajax_nopriv_pca_lookup_postal_code', array( $this, 'lookup_postal_code' ) );
 	}
 
 	/**
@@ -45,7 +45,7 @@ final class Checkout_Controller {
 	 * @return void
 	 */
 	public function lookup_postal_code(): void {
-		check_ajax_referer( 'pcc_lookup_postal_code', 'nonce' );
+		check_ajax_referer( 'pca_lookup_postal_code', 'nonce' );
 
 		$country_code = isset( $_POST['country_code'] ) && is_string( $_POST['country_code'] )
 			? sanitize_text_field( wp_unslash( $_POST['country_code'] ) )

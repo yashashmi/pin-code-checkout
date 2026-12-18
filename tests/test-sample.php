@@ -2,7 +2,7 @@
 /**
  * Class SampleTest
  *
- * @package Pin_Code_Checkout
+ * @package Postal_Code_Checkout
  */
 
 /**
